@@ -74,7 +74,18 @@ Today the data sits in nine separate tables and cannot answer cross-cutting ques
 - Orders with multiple reviews are averaged.
 
 ## 10. Data quality findings
-_Fill in from `dq_report.txt` after running the ETL: what was found and how it was handled._
+| Check | Result | Handling |
+|---|---|---|
+| Duplicate order_id | 0 | none needed |
+| Delivered orders with no delivered date | 8 | excluded from delivery metrics |
+| Delivered before purchase | 0 | none needed |
+| Non-delivered orders with a delivered date | 6 | flagged, not used in delivery metrics |
+| Order items with no matching order | 0 | none needed |
+| Products with no category | 610 | labelled as unknown category |
+| Orders with more than one review | 547 | one review per order used |
+| Orders with no review | 768 | kept in revenue, excluded from review average |
+
+Row counts between staging and warehouse were reconciled and match (UAT T1).
 
 ## 11. UAT test cases
 | ID | Test | Expected result |
@@ -87,8 +98,12 @@ _Fill in from `dq_report.txt` after running the ETL: what was found and how it w
 | T6 | Order with no delivered date | Excluded from delivery metrics, still in revenue if not canceled |
 
 ## 12. Findings and recommendations
-_Write this last, from your own query results: 3 to 5 findings, each with the number that supports it and one recommended action._
-
 | Finding (with number) | Recommendation |
 |---|---|
-| | |
+| Late orders score 2.27 vs 4.29 for on-time; orders more than 7 days late score 1.70 | Agree delivery targets with logistics partners against the estimated date, and send proactive delay notifications 2 days before the promised date |
+| On-time % fell to 87.6% (Nov 2017), 85.9% (Feb 2018) and 81.0% (Mar 2018); slow states such as AL (78.6% on time, 24.5 days) and AM (26.4 days) | Plan extra carrier capacity before peak months, and review carriers and realistic delivery estimates for slow states |
+| Top 5 categories are 39.8% of revenue (health_beauty 9.3%); São Paulo leads revenue and customers | Prioritise stock and campaigns for top categories; test marketing in under-served states |
+| Only 3.00% of customers repeat; even after an on-time first order only 3.03% do | Add a retention programme: a time-limited coupon or points plus a follow-up message after delivery |
+| Repeat is 2.53% after a late first order vs 3.03% after on-time (p ≈ 0.02) | Treat delivery as one factor in retention, not the only one; track repeat rate by first-order delivery status monthly |
+
+**Limitations:** no cost data (no profit), edge months excluded, correlation is not proof of cause.
